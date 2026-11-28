@@ -14,6 +14,7 @@ Es un emprendimiento de Lauti y un amigo que vende **achilata**, el helado de ag
    - WhatsApp 387 483 4041 y 387 468 4498. Van los dos.
    - Delivery en Grand Bourg, San Lorenzo Chico, San Lorenzo, El Tipal y La Almudena. Las otras zonas se consultan.
    - Pago por transferencia o en efectivo.
+   - Los pedidos se reciben hasta las 16 hs, confirmado por Lauti el 28/11/2026.
    - Solo el sabor clásico.
    - Solo potes de 1 kg y medio kilo. **No hay vasitos:** en el feed pueden aparecer como referencia estética, pero nunca se ofrecen como producto ni con precio.
 
@@ -30,7 +31,7 @@ Es un emprendimiento de Lauti y un amigo que vende **achilata**, el helado de ag
   1. Mandar al chat yo de WhatsApp todas las imágenes **como documento y en orden**.
   2. Después, en un mensaje aparte, mandar **solo el texto limpio** para copiar en Instagram.
   3. Anotarla en `registro_publicaciones.md`.
-- **Perfil completo, 26/11/2026:** el plan de feed de 12, las destacadas y las próximas historias, con Rocambolesc como modelo, está en `04_Contenido/Perfil completo/`. Títulos en crema, nunca blanco puro, sobre el rojo achilata.
+- **Perfil completo, 26/11/2026:** el plan de feed de 12, las destacadas y las próximas historias, con Rocambolesc como modelo, está en `04_Contenido/Perfil completo/`. Desde el 28/11/2026 toda la letra va en **blanco #FFFFFF, no crema**, sobre el rojo achilata.
 - **La presentación del perfil** está en `03_Estrategia/perfil_instagram.md`.
 - **Cada pieza tiene su carpeta con un `brief.md`:**
   - `04_Contenido/Publicaciones/P01` a `P12`: las 12 del feed, reels incluidos, numeradas en el orden en que se suben. **El número es el lugar en la grilla.** Lo que no va a estar en Instagram se borra, no se guarda.
@@ -64,6 +65,7 @@ Por ahora el trabajo es **solo Instagram**. La cuenta arranca con 0 publicacione
 ## Correcciones de Lauti del 19/11/2026 · mandan sobre el manual
 - **El bordó, solo en detalles mínimos.** Nunca va de fondo ni en bloques.
 - **Los fondos son rojo achilata con el texto en blanco.** El crema puede ir de fondo a veces.
+- **28/11/2026: la letra va siempre en blanco #FFFFFF, nunca en crema,** en historias, publicaciones, reels y todo lo que se haga. Manda sobre lo que diga crema en el manual o en otras notas.
 - **Los títulos en ExtraBold llevan un borde del mismo color,** para que queden más anchos y pesados.
 - **Fotos en casi todas las placas de un carrusel,** y todas con la misma estética. Pocos fondos lisos.
 - **El logo, siempre entero y sin bajada.** Nunca la reducida `a.`.

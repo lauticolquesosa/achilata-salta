@@ -31,3 +31,5 @@ Cada archivo lleva su número y de qué se trata. Para una nueva, se sigue con e
 | H23 | H23 finde de achilata.png | Finde de achilata, pedila con tiempo, para la cuenta regresiva. |  |
 | H24 | H24 tenemos web.png | Tenemos web, pedí tu achilata desde el celular, Link en la bio. | Pedidos, si se quiere |
 | H25 | H25 como pedir web.png | Cómo pedir desde la web en tres pasos: el link, tus potes, tu dirección y pagás. | Pedidos, si se quiere |
+| H26 | H26 pedidos abiertos hoy.png | Hoy, Pedidos abiertos. Pote derritiéndose, foto 28, y Escribinos y te la llevamos. Letra blanca. |  |
+| H27 | H27 pedidos hasta las 16.png | Recibimos tu pedido hasta las 16 hs, con el 16 hs gigante, foto 16 y los dos números chicos abajo, sin pastillas. Letra blanca. | Pedidos, si se quiere |

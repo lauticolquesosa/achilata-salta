@@ -7,6 +7,7 @@ Toda publicación, historia, reel o pieza de @achilatasalta pasa por este checkl
 1. **Bordó, casi nada.**
    - El bordó #3A1320 no va de fondo ni en bloques grandes, solo en detalles mínimos.
    - **Los fondos son rojo achilata, con el texto en blanco.** El crema puede ir de fondo a veces.
+   - **28/11/2026: la letra va siempre en blanco #FFFFFF, nunca en crema,** en historias, publicaciones, reels y videos. Donde abajo diga texto crema, va blanco.
    - Lo principal es rojo y blanco.
 2. **Títulos con más peso.** A los títulos en ExtraBold se les agrega un borde del mismo color que la letra, para que queden más anchos y pesados. Es un trazo de 2 a 4 % del tamaño de la letra.
 3. **Fotos en casi todas las placas.**
