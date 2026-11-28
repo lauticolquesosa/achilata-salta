@@ -21,7 +21,8 @@ def foto(n):
     return al_fucsia(rgb,*OBJETIVO)[0]          # un solo fucsia para todo el helado
 
 # toma: foto, centro del encuadre x y, zoom al empezar y al terminar, duración
-TOMAS=[('34',0.50,0.56,1.00,1.05,1.6),   # el pote frente al cerro: Salta
+TOMAS=[('06',0.50,0.50,1.00,1.05,1.5),   # apertura: la mano con la cuchara al sol, foto sin usar hasta ahora
+       ('34',0.50,0.56,1.00,1.05,1.6),   # el pote frente al cerro: Salta
        ('35',0.50,0.52,1.05,1.00,1.1),   # frente a la iglesia
        ('33',0.50,0.56,1.00,1.05,1.2),   # derritiéndose frente al Cabildo: el calor
        ('21',0.45,0.58,1.10,1.16,1.0),   # la cuchara de madera en la bocha, de cerca
