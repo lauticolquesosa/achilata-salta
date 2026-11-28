@@ -1,0 +1,39 @@
+<template>
+  <style>
+    @font-face { font-family: "BricoXB"; src: url("assets/fonts/BricolageGrotesque-ExtraBold.ttf"); }
+    @font-face { font-family: "BricoRG"; src: url("assets/fonts/BricolageGrotesque-Regular.ttf"); }
+    @font-face { font-family: "InkFree"; src: url("assets/fonts/Inkfree.ttf"); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7364a; }
+    #cierre-fondo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #cierre-textos { position: absolute; inset: 0; }
+    #cierre-nota { position: absolute; left: 80px; top: 300px; font-family: "InkFree"; font-size: 60px; color: #fff; white-space: nowrap; }
+    .cierre-renglon { position: absolute; left: 66px; font-family: "BricoXB"; font-size: 130px; line-height: 1.12; color: #fff;
+      -webkit-text-stroke: 0.044em #fff; paint-order: stroke fill; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; padding: 0 0.06em; }
+    .cierre-renglon span { display: inline-block; }
+    #cierre-r1 { top: 380px; }
+    #cierre-r2 { top: 526px; }
+    #cierre-logo { position: absolute; left: 240px; top: 880px; width: 600px; height: auto; }
+    #cierre-tel { position: absolute; left: 0; width: 1080px; top: 1190px; text-align: center; font-family: "BricoRG"; font-size: 42px; color: #fff; white-space: pre; }
+  </style>
+  <div id="root" data-composition-id="cierre" data-width="1080" data-height="1920">
+    <img id="cierre-fondo" class="clip" data-start="0" data-duration="3.1" src="assets/fondo.png" alt="" />
+    <div id="cierre-textos" class="clip" data-start="0" data-duration="3.1">
+      <div id="cierre-nota">pedila hoy,</div>
+      <div id="cierre-r1" class="cierre-renglon"><span>Te</span> <span>la</span> <span>llevamos</span></div>
+      <div id="cierre-r2" class="cierre-renglon"><span>bien</span> <span>fría.</span></div>
+      <img id="cierre-logo" src="assets/logo_blanco.png" alt="achilata." />
+      <div id="cierre-tel">387 483 4041    387 468 4498</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#cierre-r1 span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.07, ease: "expo.out" }, 0.05);
+      tl.fromTo("#cierre-r2 span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.07, ease: "expo.out" }, 0.25);
+      tl.fromTo("#cierre-nota", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.5);
+      tl.fromTo("#cierre-logo", { opacity: 0, scale: 1.08, filter: "blur(10px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.7, ease: "expo.out" }, 0.6);
+      tl.fromTo("#cierre-tel", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.95);
+      window.__timelines["cierre"] = tl;
+    })();
+  </script>
+</template>

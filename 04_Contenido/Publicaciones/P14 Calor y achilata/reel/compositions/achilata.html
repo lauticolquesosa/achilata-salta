@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face { font-family: "BricoXB"; src: url("assets/fonts/BricolageGrotesque-ExtraBold.ttf"); }
+    @font-face { font-family: "BricoRG"; src: url("assets/fonts/BricolageGrotesque-Regular.ttf"); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7364a; }
+    #achilata-fondo, #achilata-pote { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #achilata-textos { position: absolute; inset: 0; }
+    #achilata-baja { position: absolute; left: 82px; top: 240px; font-family: "BricoRG"; font-size: 50px; color: #fff; white-space: nowrap; }
+    #achilata-titulo { position: absolute; left: 62px; top: 300px; font-family: "BricoXB"; font-size: 205px; line-height: 1.12; color: #fff;
+      -webkit-text-stroke: 0.044em #fff; paint-order: stroke fill; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; padding: 0 0.06em; }
+    #achilata-titulo span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="achilata" data-width="1080" data-height="1920">
+    <img id="achilata-fondo" class="clip" data-start="0" data-duration="2.8" src="assets/fondo.png" alt="" />
+    <div id="achilata-textos" class="clip" data-start="0" data-duration="2.8">
+      <div id="achilata-baja">Helado de agua tucumano.</div>
+      <div id="achilata-titulo"><span>A</span><span>c</span><span>h</span><span>i</span><span>l</span><span>a</span><span>t</span><span>a</span><span>.</span></div>
+    </div>
+    <img id="achilata-pote" class="clip" data-start="0" data-duration="2.8" src="assets/pote.png" alt="" />
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // el pote llega primero, desde el fondo del estudio: se acerca y se enfoca
+      tl.fromTo("#achilata-pote", { scale: 0.82, opacity: 0, filter: "blur(16px)", transformOrigin: "540px 1300px" },
+        { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.75, ease: "expo.out" }, 0);
+      // el nombre sube letra por letra desde abajo de su renglón
+      tl.fromTo("#achilata-titulo span", { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.035, ease: "expo.out" }, 0.2);
+      tl.fromTo("#achilata-baja", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.75);
+      // salida: los textos se van y el pote viaja a su lugar de la escena siguiente, achicándose
+      tl.to("#achilata-textos", { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 2.3);
+      tl.to("#achilata-pote", { scale: 0.625, x: -240, y: -240, duration: 0.5, ease: "power2.inOut" }, 2.3);
+      window.__timelines["achilata"] = tl;
+    })();
+  </script>
+</template>

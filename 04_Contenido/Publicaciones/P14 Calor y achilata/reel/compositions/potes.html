@@ -1,0 +1,41 @@
+<template>
+  <style>
+    @font-face { font-family: "BricoXB"; src: url("assets/fonts/BricolageGrotesque-ExtraBold.ttf"); }
+    @font-face { font-family: "BricoRG"; src: url("assets/fonts/BricolageGrotesque-Regular.ttf"); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7364a; }
+    #potes-fondo, #potes-grande, #potes-chico { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    #potes-textos { position: absolute; inset: 0; }
+    #potes-titulo { position: absolute; left: 72px; top: 300px; font-family: "BricoXB"; font-size: 140px; line-height: 1.1; color: #fff;
+      -webkit-text-stroke: 0.044em #fff; paint-order: stroke fill; letter-spacing: -0.015em; white-space: nowrap; }
+    #potes-titulo span { display: inline-block; }
+    .potes-et { position: absolute; width: 440px; text-align: center; color: #fff; white-space: nowrap; }
+    .potes-et .n { font-family: "BricoXB"; font-size: 62px; -webkit-text-stroke: 0.044em #fff; paint-order: stroke fill; line-height: 1.1; }
+    .potes-et .p { font-family: "BricoRG"; font-size: 46px; line-height: 1.2; }
+    #potes-et1 { left: 80px; top: 1100px; }
+    #potes-et2 { left: 570px; top: 1100px; }
+  </style>
+  <div id="root" data-composition-id="potes" data-width="1080" data-height="1920">
+    <img id="potes-fondo" class="clip" data-start="0" data-duration="2.6" src="assets/fondo.png" alt="" />
+    <img id="potes-grande" class="clip" data-start="0" data-duration="2.6" src="assets/pote_grande.png" alt="" />
+    <img id="potes-chico" class="clip" data-start="0" data-duration="2.6" src="assets/pote_chico.png" alt="" />
+    <div id="potes-textos" class="clip" data-start="0" data-duration="2.6">
+      <div id="potes-titulo"><span>Elegí</span> <span>tu</span> <span>pote.</span></div>
+      <div id="potes-et1" class="potes-et"><div class="n">1 kg</div><div class="p">$12.000</div></div>
+      <div id="potes-et2" class="potes-et"><div class="n">Medio kilo</div><div class="p">$8.000</div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // el pote grande ya está: llegó desde la escena anterior. El chico aparece a su lado con un rebote corto
+      tl.fromTo("#potes-chico", { scale: 0.6, opacity: 0, filter: "blur(12px)", transformOrigin: "790px 1060px" },
+        { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: "back.out(1.4)" }, 0.08);
+      tl.fromTo("#potes-titulo span", { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power4.out" }, 0.1);
+      tl.fromTo(".potes-et", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "expo.out" }, 0.45);
+      // salida: todo se desenfoca y se va, el rojo queda
+      tl.to(["#potes-grande", "#potes-chico", "#potes-textos"], { opacity: 0, filter: "blur(12px)", scale: 0.97, transformOrigin: "540px 900px", duration: 0.2, ease: "power3.in" }, 2.38);
+      window.__timelines["potes"] = tl;
+    })();
+  </script>
+</template>

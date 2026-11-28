@@ -1,0 +1,25 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7364a; }
+    .montaje-foto { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+    .montaje-foto img { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  </style>
+  <div id="root" data-composition-id="montaje" data-width="1080" data-height="1920">
+    <div id="montaje-1" class="montaje-foto clip" data-start="0" data-duration="0.47"><img id="montaje-i1" src="assets/foto_cabildo.jpg" alt="" /></div>
+    <div id="montaje-2" class="montaje-foto clip" data-start="0.47" data-duration="0.47"><img id="montaje-i2" src="assets/foto_cuchara.jpg" alt="" /></div>
+    <div id="montaje-3" class="montaje-foto clip" data-start="0.94" data-duration="0.46"><img id="montaje-i3" src="assets/foto_edificio.jpg" alt="" /></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // la primera llega del látigo: desde abajo, borrosa, y se asienta
+      tl.fromTo("#montaje-i1", { y: 520, filter: "blur(18px)", scale: 1.1 }, { y: 0, filter: "blur(0px)", scale: 1.0, duration: 0.42, ease: "expo.out" }, 0);
+      // cortes secos con un acercamiento corto adentro de cada toma
+      tl.fromTo("#montaje-i2", { scale: 1.14 }, { scale: 1.02, duration: 0.47, ease: "expo.out" }, 0.47);
+      tl.fromTo("#montaje-i3", { scale: 1.14 }, { scale: 1.02, duration: 0.46, ease: "expo.out" }, 0.94);
+      // salida de la última: se aleja y se desenfoca, el estudio rojo aparece detrás
+      tl.to("#montaje-i3", { scale: 0.9, filter: "blur(14px)", opacity: 0, duration: 0.16, ease: "power3.in" }, 1.22);
+      window.__timelines["montaje"] = tl;
+    })();
+  </script>
+</template>

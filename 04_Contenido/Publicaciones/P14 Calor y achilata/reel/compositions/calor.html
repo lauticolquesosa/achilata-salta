@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: "BricoXB"; src: url("assets/fonts/BricolageGrotesque-ExtraBold.ttf"); }
+    @font-face { font-family: "BricoRG"; src: url("assets/fonts/BricolageGrotesque-Regular.ttf"); }
+    @font-face { font-family: "InkFree"; src: url("assets/fonts/Inkfree.ttf"); }
+    #root { position: absolute; inset: 0; overflow: hidden; background: #e7364a; }
+    #calor-fondo { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+    #calor-todo { position: absolute; inset: 0; }
+    #calor-nota { position: absolute; left: 80px; top: 300px; font-family: "InkFree"; font-size: 60px; color: #fff; white-space: nowrap; }
+    #calor-num { position: absolute; left: 50px; top: 400px; font-family: "BricoXB"; font-size: 560px; line-height: 1; color: #fff;
+      -webkit-text-stroke: 0.044em #fff; paint-order: stroke fill; letter-spacing: -0.03em; white-space: nowrap; }
+    #calor-linea { position: absolute; left: 80px; top: 1080px; font-family: "BricoRG"; font-size: 64px; color: #fff; white-space: nowrap; }
+    #calor-linea span { display: inline-block; }
+  </style>
+  <div id="root" data-composition-id="calor" data-width="1080" data-height="1920">
+    <img id="calor-fondo" class="clip" data-start="0" data-duration="2.6" src="assets/fondo.png" alt="" />
+    <div id="calor-todo" class="clip" data-start="0" data-duration="2.6">
+      <div id="calor-nota">Salta, cuatro de la tarde.</div>
+      <div id="calor-num"><span id="calor-n">24</span>°</div>
+      <div id="calor-linea"><span>y</span> <span>vos</span> <span>sin</span> <span>achilata.</span></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const n = document.querySelector("#calor-n");
+      const c = { v: 24 };
+      // el número sube de 24 a 32 grados, como un termómetro que no para
+      tl.fromTo(c, { v: 24 }, { v: 32, duration: 1.0, ease: "power2.out",
+        onUpdate: () => { n.textContent = Math.round(c.v); } }, 0.05);
+      tl.fromTo("#calor-num", { scale: 0.94, transformOrigin: "0% 60%" }, { scale: 1, duration: 1.0, ease: "expo.out" }, 0);
+      tl.fromTo("#calor-nota", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.1);
+      tl.fromTo("#calor-linea span", { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.09, ease: "power4.out" }, 1.15);
+      // salida: látigo hacia arriba, el montaje entra desde abajo con el mismo movimiento
+      tl.to("#calor-todo", { y: -520, filter: "blur(18px)", opacity: 0, duration: 0.22, ease: "power3.in" }, 2.36);
+      window.__timelines["calor"] = tl;
+    })();
+  </script>
+</template>
