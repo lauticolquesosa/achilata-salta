@@ -33,3 +33,5 @@ Cada archivo lleva su número y de qué se trata. Para una nueva, se sigue con e
 | H25 | H25 como pedir web.png | Cómo pedir desde la web en tres pasos: el link, tus potes, tu dirección y pagás. | Pedidos, si se quiere |
 | H26 | H26 pedidos abiertos hoy.png | Hoy, Pedidos abiertos. Pote derritiéndose, foto 28, y Escribinos y te la llevamos. Letra blanca. |  |
 | H27 | H27 pedidos hasta las 16.png | Recibimos tu pedido hasta las 16 hs, con el 16 hs gigante, foto 16 y los dos números chicos abajo, sin pastillas. Letra blanca. | Pedidos, si se quiere |
+| H28 | H28 hace tu pedido.png | estamos recibiendo, Hacé tu pedido. Mano que ofrece el pote, foto 05, y Escribinos por WhatsApp. Minimalista, letra blanca. | Pedidos, si se quiere |
+| H29 | H29 pregunta por tu zona.png | hacemos envíos, Preguntá por tu zona. Pote derritiéndose chico, foto 08, y Escribinos y te contamos. Va después de H28. | Zonas, si se quiere |
