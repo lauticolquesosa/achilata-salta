@@ -1,99 +1,68 @@
-# H30 Estamos recibiendo pedidos y H31 Preguntá por tu zona · v3 11/12/2026
-# Lauti rechazó la v1, el papel rasgado, y la v2, el estilo Kuono: parecían hechas con IA y H30 tenía mucha info.
-# Pidió blanco, minimalista, estético y artístico, con una imagen de fondo generada en Hugging Face que no parezca IA.
-# Modelo: MINIMAL, @minimal_gelato, heladería con estrella Michelin. Fondos claros con textura y luz natural,
-# mucho aire, el producto quieto y la letra chica, espaciada y centrada.
-# Fondo: pared blanca a la cal con sombra de hojas al sol, generada con FLUX.1-schnell en el Space de Hugging Face,
-# en 06_Assets/fotos/generadas. El pote es foto real recortada; la luz moteada de la pared se le pasa al pote.
-# Sobre blanco la letra va en rojo achilata: es la combinación de la foto de perfil, rojo sobre blanco.
+# H30 Estamos recibiendo pedidos y H31 Preguntá por tu zona · v4 11/12/2026
+# Rechazadas antes: v1 papel rasgado, v2 Kuono, v3 MINIMAL con fondo generado, que tenía el recorte mal
+# sobre la pared blanca y el pote flotando.
+# Modelo: las historias de Rocambolesc, @rrrocambolesc, de su destacada Helados, miradas el 11/12/2026.
+#  H30 copia su ficha de pote, Sorbete de fresa: fondo blanco, título entre dos filetes finos, un texto corto
+#      centrado y el pote real apoyado abajo con producto cortado en los bordes.
+#      Se usa la foto 32 entera, sin recorte: tres potes apoyados de verdad sobre blanco. Arriba la pared de la
+#      foto se continúa columna por columna, así no hay corte ni degradé.
+#  H31 copia su placa de producto gigante, Sorbete de fresa y sandía: fondo pleno, el producto enorme,
+#      el título en minúscula con mayúscula inicial, grande, pisando el helado.
 # Uso: python build_h30_h31.py [carpeta para la hoja de control]
 from feed_comun import *
+from fucsia import al_fucsia,OBJETIVO
 OH=C+r'\Historias'
 W,H=S
-FOT=RAIZ+r'\06_Assets\fotos'
-GEN=FOT+r'\generadas'
-REC=FOT+r'\editadas\fucsia\recortes'
-ROJO=(231,54,74)
+REC=RAIZ+r'\06_Assets\fotos\editadas\fucsia\recortes'
+ROJO=(231,54,74); BLANCO=(255,255,255)
 
-def fondo(n):
-    I=np.asarray(Image.open(GEN+rf'\pared_hojas_{n}.webp').convert('RGB')).astype(np.float32)
-    I=I[:,4:4+W] if I.shape[1]>W else cv2.resize(I,(W,H))
-    # grado de película: blancos cálidos, negros apenas levantados, sin tocar la luz
-    I[...,0]*=1.015; I[...,2]*=0.975
-    I=I*0.97+6
-    return np.clip(I,0,255)
-
-def recorte(n):
-    im=np.asarray(Image.open(REC+rf'\{n}.png').convert('RGBA')).astype(np.float32)
-    return im[...,:3],im[...,3]/255
-
-def pegar(bg,F,a,sc,x,y,luz_dy=-380,fuerza_luz=0.48,sombra=(-95,-6),piso=None,expo=1.17):
-    """pega el recorte con la luz moteada de la pared encima, sombra proyectada a la izquierda y de contacto"""
-    h,w=a.shape; nw,nh=round(w*sc),round(h*sc)
-    Fs=cv2.resize(F,(nw,nh),interpolation=cv2.INTER_AREA); As=np.clip(cv2.resize(a,(nw,nh),interpolation=cv2.INTER_AREA),0,1)
-    A=np.zeros((H,W),np.float32); FF=np.zeros((H,W,3),np.float32)
-    X0,Y0=max(0,x),max(0,y); X1,Y1=min(W,x+nw),min(H,y+nh)
-    A[Y0:Y1,X0:X1]=As[Y0-y:Y1-y,X0-x:X1-x]; FF[Y0:Y1,X0:X1]=Fs[Y0-y:Y1-y,X0-x:X1-x]
-    A=cv2.GaussianBlur(A,(0,0),1.1)
-    # sombra proyectada: la luz viene de arriba a la derecha, como las hojas
-    M=np.float32([[1,0,sombra[0]],[0,1,sombra[1]]])
-    s=cv2.warpAffine((A>0.5).astype(np.float32),M,(W,H))
-    s=cv2.GaussianBlur(s,(0,0),8)*0.46+cv2.GaussianBlur(s,(0,0),26)*0.12
-    if piso:
-        ys,xs=np.where(A>0.5); x0,x1=xs.min(),xs.max()
-        c=np.zeros((H,W),np.float32)
-        cv2.ellipse(c,((x0+x1)//2-18,piso),(int((x1-x0)*0.5),12),0,0,360,1,-1)
-        s=np.maximum(s,cv2.GaussianBlur(c,(0,0),9)*0.55)
-    tono=np.array([0.80,0.77,0.75],np.float32)
-    out=bg*(1-s[...,None])+bg*tono*s[...,None]
-    # luz moteada: el dibujo de luz y sombra de la pared, corrido, cae sobre el producto
-    g=cv2.GaussianBlur(bg.mean(-1),(0,0),2.5)
-    g=np.roll(g,luz_dy,axis=0)
-    g=(g-np.percentile(g,5))/(np.percentile(g,98)-np.percentile(g,5)+1e-3)
-    luz=np.clip(g,0,1)
-    FF=FF*expo*((1-fuerza_luz)+fuerza_luz*1.15*luz[...,None])
-    # el blanco del pote toma el tono cálido del fondo
-    FF=FF*np.array([1.03,1.0,0.96],np.float32)
-    out=FF*A[...,None]+out*(1-A[...,None])
-    return out,A
-
-def grano(out,seed):
-    gg=cv2.GaussianBlur(np.random.default_rng(seed).normal(0,1,(H,W)).astype(np.float32),(0,0),0.65); gg/=gg.std()
-    return Image.fromarray(np.clip(out+gg[...,None]*3.0,0,255).astype(np.uint8)).convert('RGBA')
-
-def centro(d,y,t,f,track=0,stroke=False):
-    w=ancho(t,f,track)
-    T(d,W/2-w/2,y,t,f,anchor='ls',stroke=stroke,fill=ROJO,track=track)
-
-def logo_rojo(im,cx,y_base,w=150):
-    lg=logo(w,'rojo'); im.alpha_composite(lg,(round(cx-lg.width/2),y_base-lg.height))
+def centro(d,y,t,f,col,stroke=False):
+    w=ancho(t,f); T(d,W/2-w/2,y,t,f,anchor='ls',stroke=stroke,fill=col)
 
 hechos=[]
-# ---------------- H30 · Estamos recibiendo pedidos ----------------
-bg=fondo(23)
-F,a=recorte('28')
-sc=0.62; PISO=1478
-out,A=pegar(bg,F,a,sc,round(W/2-(111+884)/2*sc)+20,round(PISO-1282*sc),luz_dy=-420,piso=PISO)
-im=grano(out,3001); d=ImageDraw.Draw(im)
-G=XB(92)
-centro(d,420,'estamos recibiendo',G,stroke=True)
-centro(d,420+104,'pedidos.',G,stroke=True)
-centro(d,1650,'ESCRIBINOS POR WHATSAPP',RG(34),track=6)
-centro(d,1712,'387 483 4041      387 468 4498',RG(28),track=3)
+# ---------------- H30 · Estamos recibiendo pedidos · ficha Sorbete de fresa ----------------
+I=np.asarray(Image.open(glob.glob(ORIG+'/32 *')[0]).convert('RGB')).astype(np.float32)
+I,_=al_fucsia(I,*OBJETIVO)
+ph=round(I.shape[0]*W/I.shape[1])
+P_=cv2.resize(I,(W,ph),interpolation=cv2.INTER_AREA)
+Y0=H-ph
+# la pared de la foto sigue hacia arriba: cada columna repite el tono de su borde de arriba, con grano
+top=cv2.GaussianBlur(P_[:12].mean(0,keepdims=True),(0,0),sigmaX=3,sigmaY=0.1)
+fondo=np.repeat(top,Y0,axis=0)
+out=np.concatenate([fondo,P_],0)
+# la unión se funde en 40 px, donde los dos tonos ya son iguales
+k=np.linspace(0,1,40)[:,None,None]
+out[Y0:Y0+40]=fondo[-1:]*(1-k)+P_[:40]*k
+out=(out-128)*1.03+128
+g=cv2.GaussianBlur(np.random.default_rng(3001).normal(0,1,(H,W)).astype(np.float32),(0,0),0.6); g/=g.std()
+out=np.clip(out+g[...,None]*2.2,0,255)
+im=Image.fromarray(out.astype(np.uint8)).convert('RGBA'); d=ImageDraw.Draw(im)
+G=XB(96)
+# filetes finos arriba y abajo del título, como Rocambolesc
+y_f1=360; y_t1=y_f1+130; y_t2=y_t1+108; y_f2=y_t2+52
+d.line([(110,y_f1),(970,y_f1)],fill=ROJO,width=3); d.line([(110,y_f2),(970,y_f2)],fill=ROJO,width=3)
+centro(d,y_t1,'Estamos recibiendo',G,ROJO,stroke=True)
+centro(d,y_t2,'pedidos.',G,ROJO,stroke=True)
+centro(d,y_f2+92,'Escribinos por WhatsApp.',RG(40),ROJO)
+centro(d,y_f2+146,'387 483 4041     387 468 4498',RG(30),ROJO)
+print('H30 foto desde',Y0,'texto hasta',y_f2+146)
 p=OH+r'\H30 estamos recibiendo pedidos.png'; im.convert('RGB').save(p); hechos.append(p)
-print('H30 producto arriba',bbox(A)[1])
 
-# ---------------- H31 · Preguntá por tu zona ----------------
-bg=fondo(77)
-F,a=recorte('30_mano')
-sc=0.80
-out,A=pegar(bg,F,a,sc,round(W-1086*sc)+12,round(H-1448*sc)+40,luz_dy=-500,sombra=(-90,10))
-im=grano(out,3101); d=ImageDraw.Draw(im)
-centro(d,330,'HACEMOS ENVÍOS',RG(32),track=8)
-G=XB(92)
-centro(d,450,'preguntá',G,stroke=True)
-centro(d,450+104,'por tu zona.',G,stroke=True)
-centro(d,640,'ESCRIBINOS Y TE CONTAMOS',RG(28),track=6)
-p=OH+r'\H31 pregunta por tu zona.png'; im.convert('RGB').save(p); hechos.append(p)
+# ---------------- H31 · Preguntá por tu zona · placa Sorbete de fresa y sandía ----------------
+L=Lienzo(W,H,seed=3111); L.suave=1.8
+im08=np.asarray(Image.open(REC+r'\08.png').convert('RGBA')).astype(np.float32)
+F,a=im08[...,:3],im08[...,3]/255
+sc=1.45; x0,y0,x1,y1=109,372,884,1285
+X=round(W/2-(x0+x1)/2*sc); Y=round(620-y0*sc)
+A=L.poner(F,a,sc,X,Y)
+L.sombra_aire(A,dx=24,dy=30,blur=34,fuerza=0.22)
+def adelante(d,im):
+    lg=logo(250,'blanco'); im.alpha_composite(lg,(round(W/2-lg.width/2),250-lg.height))
+    G=XB(150)
+    centro(d,1060,'Preguntá por',G,BLANCO,stroke=True)
+    centro(d,1060+150,'tu zona.',G,BLANCO,stroke=True)
+    centro(d,400,'Hacemos envíos. Escribinos y te contamos.',RG(36),BLANCO)
+img=L.render(None,adelante)
 print('H31 producto arriba',bbox(A)[1])
+p=OH+r'\H31 pregunta por tu zona.png'; img.save(p); hechos.append(p)
 if len(sys.argv)>1: hoja(hechos,sys.argv[1]+'/h30_h31.jpg',w=540,h=960)
