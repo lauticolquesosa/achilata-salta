@@ -73,7 +73,7 @@ def titulo(textos,w=900,y=360,mx=200):
 hechos=[]
 # ---------------- H30 ----------------
 I=encuadre(1.0,0.5,230,230)
-L,G=titulo(['Estamos','recibiendo','pedidos.'],w=880,y=380)
+L,G=titulo(['Estamos','recibiendo','pedidos.'],w=770,y=400)
 L+=[(1735,'Escribinos por WhatsApp.',RG(40),0),(1790,'387 483 4041     387 468 4498',RG(30),0)]
 im=estampar(I,L,3001); p=OH+r'\H30 estamos recibiendo pedidos.png'; im.save(p); hechos.append(p)
 print('H30 titulo',G.size,'hasta',L[2][0])
@@ -81,7 +81,7 @@ print('H30 titulo',G.size,'hasta',L[2][0])
 # ---------------- H31 ----------------
 # más cerca: el pote más grande y un poco a la derecha
 I=encuadre(1.22,0.47,560,260)
-L,G=titulo(['Preguntá','por tu','zona.'],w=720,y=310)
+L,G=titulo(['Preguntá','por tu','zona.'],w=630,y=330)
 L+=[(1730,'Hacemos envíos.',RG(40),0),(1782,'Escribinos y te contamos.',RG(40),0)]
 im=estampar(I,L,3101); p=OH+r'\H31 pregunta por tu zona.png'; im.save(p); hechos.append(p)
 print('H31 titulo',G.size,'hasta',L[2][0])
