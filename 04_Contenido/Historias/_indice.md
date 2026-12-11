@@ -35,3 +35,5 @@ Cada archivo lleva su número y de qué se trata. Para una nueva, se sigue con e
 | H27 | H27 pedidos hasta las 16.png | Recibimos tu pedido hasta las 16 hs, con el 16 hs gigante, foto 16 y los dos números chicos abajo, sin pastillas. Letra blanca. | Pedidos, si se quiere |
 | H28 | H28 hace tu pedido.png | estamos recibiendo, Hacé tu pedido. Mano que ofrece el pote, foto 05, y Escribinos por WhatsApp. Minimalista, letra blanca. | Pedidos, si se quiere |
 | H29 | H29 pregunta por tu zona.png | hacemos envíos, Preguntá por tu zona. Pote derritiéndose chico, foto 08, y Escribinos y te contamos. Va después de H28. | Zonas, si se quiere |
+| H30 | H30 estamos recibiendo pedidos.png | estamos recibiendo, pedidos. Estilo nuevo de collage: papel rojo rasgado que deja ver la foto 33 del Cabildo a sangre, y abajo escribinos con los dos números. Script build_h30_h31.py. | Pedidos, si se quiere |
+| H31 | H31 preguntanos por tu zona.png | hacemos envíos, Preguntanos por tu zona. Mismo collage de papel rasgado con la foto 34 del mirador y toda Salta abajo, las cinco zonas y escribinos y te contamos. Va después de H30. | Zonas, si se quiere |
