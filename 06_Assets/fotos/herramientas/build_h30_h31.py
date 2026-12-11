@@ -1,7 +1,13 @@
-# H30 Estamos recibiendo pedidos y H31 Preguntanos por tu zona · 11/12/2026
-# Pedido de Lauti: un estilo nuevo, más artístico y editorial que H26 a H29.
-# Idea: collage de papel rojo achilata rasgado a mano que se abre y deja ver una foto real de Salta a sangre.
-# Toma la foto editorial a sangre de Pidapipo y el papel rojo rasgado de las referencias. El texto va siempre sobre el papel, nunca sobre la foto.
+# H30 Estamos recibiendo pedidos y H31 Preguntá por tu zona · v2 11/12/2026
+# Lauti rechazó la v1, el collage de papel rasgado, y pidió copiar tal cual el estilo de una heladería real.
+# Modelo: Kuono, @kuono.arg, heladería artesanal de Buenos Aires, mirada en Instagram el 11/12/2026.
+#  H30 copia su afiche Cumplimos 2 años: fondo pleno, título en mayúsculas arriba a la izquierda que pisa
+#      el borde de una foto enmarcada, texto chico alineado a la derecha dentro de la foto, el dato grande
+#      abajo dentro de la foto y un renglón debajo de la foto.
+#  H31 copia su placa Antes de que se derrita: fondo pleno, una línea fina curva que cruza la pieza por detrás,
+#      la mano con el producto entrando desde abajo a la derecha y el título en bloque con palabras
+#      chiquitas apiladas al lado de la palabra grande.
+# Pasado a Achilata: rojo achilata en lugar del lila y el verde, letra blanca, Bricolage ExtraBold en mayúsculas.
 # Uso: python build_h30_h31.py [carpeta para la hoja de control]
 from feed_comun import *
 from fucsia import al_fucsia,OBJETIVO
@@ -10,125 +16,84 @@ OH=C+r'\Historias'
 W,H=S
 FOT=RAIZ+r'\06_Assets\fotos'
 
-def foto(path,ancho,fucsia=False):
-    I=np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
-    if fucsia: I,_=al_fucsia(I,*OBJETIVO)
-    h=round(I.shape[0]*ancho/I.shape[1])
-    I=cv2.resize(I,(ancho,h),interpolation=cv2.INTER_LANCZOS4)
-    # grado editorial parejo: un poco más de contraste, cálido, negros levantados como película
-    I=(I-128)*1.07+128; I[...,0]*=1.025; I[...,2]*=0.97
-    I=I*0.96+8
-    return np.clip(I,0,255)
+def T_(d,x,y,t,f,anchor='ls',track=0):
+    T(d,x,y,t,f,anchor=anchor,stroke=True,fill=BLANCO,track=track)
 
-def ruido1d(n,seed,octavas):
-    r=np.random.default_rng(seed); y=np.zeros(n,np.float32); x=np.arange(n)
-    for paso,amp in octavas:
-        k=max(2,n//paso+2); v=r.normal(0,1,k).astype(np.float32)
-        y+=np.interp(x/paso,np.arange(k),v)*amp
-    return y
+def foto_marco(n,w,h,cy=0.5,cx=0.5):
+    """foto con su fondo real, fucsia unificado, recortada a w x h, grado parejo con algo de flash como Kuono"""
+    I=np.asarray(Image.open(glob.glob(ORIG+f'/{n} *')[0]).convert('RGB')).astype(np.float32)
+    I,_=al_fucsia(I,*OBJETIVO)
+    ih,iw=I.shape[:2]; sc=max(w/iw,h/ih)
+    I=cv2.resize(I,(round(iw*sc),round(ih*sc)),interpolation=cv2.INTER_AREA if sc<1 else cv2.INTER_LANCZOS4)
+    ih,iw=I.shape[:2]
+    x0=int(np.clip(cx*iw-w/2,0,iw-w)); y0=int(np.clip(cy*ih-h/2,0,ih-h))
+    I=I[y0:y0+h,x0:x0+w]
+    I=(I-128)*1.08+128; I[...,0]*=1.02
+    g=cv2.GaussianBlur(np.random.default_rng(7).normal(0,1,(h,w)).astype(np.float32),(0,0),0.6); g/=g.std()
+    return np.clip(I+g[...,None]*2.6,0,255)
 
-def rasgado(y0,y1,seed,arriba=True,ss=3):
-    """papel que va de un borde del lienzo hasta una línea rasgada entre y0 (izquierda) e y1 (derecha).
-    Devuelve alfa del papel, alfa de la cara roja y la banda blanca de fibra, a tamaño final."""
-    w=W*ss
-    base=np.linspace(y0,y1,w)*ss
-    borde=base+ruido1d(w,seed,[(260*ss,22*ss),(70*ss,9*ss),(18*ss,3.2*ss),(5*ss,1.1*ss)])
-    # la capa roja se corta antes que el alma blanca del papel: ancho irregular de 3 a 16 px
-    banda=(9+ruido1d(w,seed+7,[(120*ss,5),(30*ss,2.5),(8*ss,1.2)]))*ss
-    banda=np.clip(banda,3*ss,16*ss)
-    yy=np.arange(H*ss,dtype=np.float32)[:,None]
-    if arriba:
-        papel=(yy<borde[None,:]); cara=(yy<(borde-banda)[None,:])
-    else:
-        papel=(yy>borde[None,:]); cara=(yy>(borde+banda)[None,:])
-    papel=cv2.resize(papel.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
-    cara=cv2.resize(cara.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)
-    # pelitos de fibra que salen del borde blanco
-    r=np.random.default_rng(seed+3); pel=np.zeros((H,W),np.float32)
-    bd=borde/ss
-    for _ in range(260):
-        x=r.uniform(0,W); y=bd[min(int(x*ss),w-1)]
-        L=r.uniform(2,9); ang=r.normal(np.pi/2 if arriba else -np.pi/2,0.6)
-        cv2.line(pel,(int(x),int(y)),(int(x+np.cos(ang)*L),int(y+np.sin(ang)*L)),r.uniform(0.35,0.8),1,cv2.LINE_AA)
-    papel=np.maximum(papel,cv2.GaussianBlur(pel,(0,0),0.5))
-    papel=cv2.GaussianBlur(papel,(0,0),0.45); cara=cv2.GaussianBlur(cara,(0,0),0.6)
-    return papel,np.minimum(cara,papel)
+def cr(P,n=80):
+    """Catmull-Rom por los puntos: una curva suave a mano alzada"""
+    Q=[P[0]]+list(P)+[P[-1]]; out=[]
+    for i in range(1,len(Q)-2):
+        p0,p1,p2,p3=map(np.array,(Q[i-1],Q[i],Q[i+1],Q[i+2]))
+        for u in np.linspace(0,1,n,endpoint=False):
+            out.append(0.5*((2*p1)+(-p0+p2)*u+(2*p0-5*p1+4*p2-p3)*u*u+(-p0+3*p1-3*p2+p3)*u**3))
+    out.append(np.array(P[-1])); return np.array(out,np.float32)
 
-def textura_papel(seed):
-    r=np.random.default_rng(seed)
-    g=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype(np.float32),(0,0),0.7); g/=g.std()
-    fib=cv2.GaussianBlur(r.normal(0,1,(H,W)).astype(np.float32),(0,0),sigmaX=9,sigmaY=1.4); fib/=fib.std()   # fibra larga del papel, muy suave
-    return g*2.2+fib*1.0
-
-def armar(fondo,papeles,seed):
-    """fondo: foto ya ubicada HxWx3. papeles: lista de (papel,cara,arriba). Sombra del papel sobre la foto, luz de la izquierda arriba."""
-    out=fondo.copy()
-    for papel,cara,arriba in papeles:
-        dy=9 if arriba else -5
-        M=np.float32([[1,0,6],[0,1,dy]])
-        sh=cv2.warpAffine(papel,M,(W,H))
-        sh=cv2.GaussianBlur(sh,(0,0),11)*0.55+cv2.GaussianBlur(cv2.warpAffine(papel,np.float32([[1,0,1],[0,1,2 if arriba else -1]]),(W,H)),(0,0),2)*0.35
-        sh=np.clip(sh,0,1)[...,None]
-        out=out*(1-sh)+out*(SOMBRA/255)*sh*0.9+0*sh
-    tex=textura_papel(seed)[...,None]
-    blanco=np.full((H,W,3),246,np.float32)+tex*1.4
-    rojo=RO+tex
-    for papel,cara,arriba in papeles:
-        p=papel[...,None]; c=cara[...,None]
-        capa=blanco*(1-c)+rojo*c
-        out=out*(1-p)+capa*p
-    return out
-
-def poner_texto(img,fn):
-    im=Image.fromarray(np.clip(img,0,255).astype(np.uint8)).convert('RGBA')
-    d=ImageDraw.Draw(im); fn(d); return im
-
-def grano(im,seed):
-    a=np.asarray(im.convert('RGB')).astype(np.float32)
-    g=cv2.GaussianBlur(np.random.default_rng(seed).normal(0,1,(H,W)).astype(np.float32),(0,0),0.6); g/=g.std()
-    return Image.fromarray(np.clip(a+g[...,None]*2.4,0,255).astype(np.uint8))
-
-def blanco(d,x,y,t,f,anchor='ls',stroke=True,track=0):
-    T(d,x,y,t,f,anchor=anchor,stroke=stroke,fill=BLANCO,track=track)
+def linea(im,pts,ancho=4,ss=3):
+    """línea fina curva como la de Kuono, con antialias por sobremuestreo"""
+    C_=cr([np.array(p,np.float32) for p in pts])*ss
+    big=Image.new('L',(W*ss,H*ss),0); d=ImageDraw.Draw(big)
+    d.line([tuple(p) for p in C_],fill=255,width=ancho*ss,joint='curve')
+    m=big.resize((W,H),Image.LANCZOS)
+    im.paste(Image.new('RGBA',(W,H),BLANCO),(0,0),m)
 
 hechos=[]
-# ---------------- H30 · Estamos recibiendo pedidos ----------------
-# foto 33, el pote derritiéndose frente al Cabildo, con el fucsia ya unificado
-F=foto(FOT+r'\editadas\fucsia\33.png',W)
-OFF=300
-fondo=np.zeros((H,W,3),np.float32)+RO
-fondo[OFF:OFF+F.shape[0]]=F[:H-OFF]
-pA=rasgado(585,548,3001,arriba=True)
-pB=rasgado(1652,1676,3002,arriba=False)
-img=armar(fondo,[(*pA,True),(*pB,False)],3003)
-G=fit('pedidos.',930,mx=330)
-def txt(d):
-    blanco(d,78,262,'estamos recibiendo',RG(50),stroke=False)
-    blanco(d,70,262+round(G.size*0.80),'pedidos.',G)
-    d.text((80,1768),'escribinos,',font=INK(50),fill=BLANCO,anchor='ls')
-    blanco(d,78,1838,'387 483 4041',XB(54)); blanco(d,1002,1838,'387 468 4498',XB(54),anchor='rs')
-im=grano(poner_texto(img,txt),3004)
-p=OH+r'\H30 estamos recibiendo pedidos.png'; im.save(p); hechos.append(p)
-print('H30',G.size)
+# ---------------- H30 · Estamos recibiendo pedidos · afiche Cumplimos 2 años ----------------
+L=Lienzo(W,H,seed=3011)
+FX,FY,FW,FH=90,600,900,960
+M=foto_marco('30',FW,FH,cy=0.40)
+b=L.bg.copy()
+# sombra mínima del marco, como una foto apoyada, hacia el rojo profundo
+sh=np.zeros((H,W),np.float32); sh[FY+6:FY+FH+10,FX+6:FX+FW+8]=1; sh=cv2.GaussianBlur(sh,(0,0),12)*0.22
+b=b*(1-sh[...,None])+b*(SOMBRA/255)*1.9*sh[...,None]
+b[FY:FY+FH,FX:FX+FW]=M
+im=Image.fromarray(np.clip(b,0,255).astype(np.uint8)).convert('RGBA'); d=ImageDraw.Draw(im)
+G=fit('RECIBIENDO',820,mx=200)
+T_(d,FX,370,'ESTAMOS',G); T_(d,FX,370+round(G.size*0.98),'RECIBIENDO',G); T_(d,FX,370+round(G.size*1.96),'PEDIDOS.',G)
+s=XB(40)
+T_(d,FX+FW-34,FY+round(G.size*0.98)+40,'ESCRIBINOS',s,anchor='rs')
+T_(d,FX+FW-34,FY+round(G.size*0.98)+88,'POR WHATSAPP',s,anchor='rs')
+T_(d,FX+34,FY+FH-138,'HASTA LAS',s)
+T_(d,FX+30,FY+FH-40,'16 HS',XB(104))
+n=XB(50)
+T_(d,FX,FY+FH+82,'387 483 4041',n); T_(d,FX+FW,FY+FH+82,'387 468 4498',n,anchor='rs')
+print('H30 titulo',G.size,'fin titulo',370+round(G.size*1.96))
+p=OH+r'\H30 estamos recibiendo pedidos.png'; im.convert('RGB').save(p); hechos.append(p)
 
-# ---------------- H31 · Preguntanos por tu zona ----------------
-# foto 34, el pote en el mirador con toda Salta abajo: la ciudad entera es la pregunta por la zona
-F=foto(FOT+r'\originales 26-11\34 Pote con vista al cerro.jpeg',W,fucsia=True)
-OFF=110
-fondo=np.zeros((H,W,3),np.float32)+RO
-fondo[OFF:OFF+F.shape[0]]=F[:H-OFF]
-pA=rasgado(628,664,3101,arriba=True)
-pB=rasgado(1515,1495,3102,arriba=False)
-img=armar(fondo,[(*pA,True),(*pB,False)],3103)
-G=fit('Preguntanos',930,mx=300)
-def txt(d):
-    blanco(d,78,262,'hacemos envíos',RG(50),stroke=False)
-    blanco(d,70,262+round(G.size*0.86),'Preguntanos',G)
-    blanco(d,70,262+round(G.size*0.86)+round(G.size*0.84),'por tu zona.',G)
-    blanco(d,78,1640,'Grand Bourg, San Lorenzo Chico, San Lorenzo,',RG(36),stroke=False)
-    blanco(d,78,1688,'El Tipal, La Almudena y más.',RG(36),stroke=False)
-    d.text((80,1780),'escribinos y te contamos',font=INK(50),fill=BLANCO,anchor='ls')
-im=grano(poner_texto(img,txt),3104)
-p=OH+r'\H31 preguntanos por tu zona.png'; im.save(p); hechos.append(p)
-print('H31',G.size)
+# ---------------- H31 · Preguntá por tu zona · placa Antes de que se derrita ----------------
+L=Lienzo(W,H,seed=3111); L.suave=1.8
+im30=np.asarray(Image.open(FOT+r'\editadas\fucsia\recortes\30_mano.png').convert('RGBA')).astype(np.float32)
+F,a=im30[...,:3],im30[...,3]/255
+sc=0.98
+A=L.poner(F,a,sc,round(W-1086*sc)+20,round(H-1448*sc)+40)   # el brazo sale por abajo a la derecha, como en la foto
+L.sombra_aire(A,dx=26,dy=34,blur=30,fuerza=0.26)
+G=fit('PREGUNTÁ',700,mx=220)
+y1=330; y2=y1+round(G.size*0.92)
+cap=round(G.size*0.72)
+def atras(d,im):
+    # dos trazos finos que cruzan por detrás del pote, como el recorrido de un envío
+    linea(im,[(-60,1250),(240,1080),(560,930),(860,760),(1140,560)],ancho=4)
+    linea(im,[(-60,1650),(150,1380),(380,1000),(640,780),(900,700),(1140,700)],ancho=4)
+def adelante(d,im):
+    T_(d,80,y1,'PREGUNTÁ',G)
+    x=80+ancho('PREGUNTÁ',G)+22; ch=XB(round(cap*0.5))
+    T_(d,x,y1-cap+round(cap*0.47),'POR',ch); T_(d,x,y1,'TU',ch)
+    T_(d,80,y2,'ZONA.',G)
+    s=XB(40)
+    T_(d,80,1640,'HACEMOS ENVÍOS.',s); T_(d,80,1690,'ESCRIBINOS',s); T_(d,80,1740,'Y TE CONTAMOS.',s)
+img=L.render(atras,adelante)
+print('H31 titulo',G.size,'fin titulo',y2,'producto arriba',bbox(A)[1])
+p=OH+r'\H31 pregunta por tu zona.png'; img.save(p); hechos.append(p)
 if len(sys.argv)>1: hoja(hechos,sys.argv[1]+'/h30_h31.jpg',w=540,h=960)
